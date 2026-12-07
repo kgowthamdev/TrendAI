@@ -72,6 +72,24 @@ def test_collect_stores_items_and_clusters(
     assert len(clusters) == 1
 
 
+def test_collect_tags_tamil_items(
+    monkeypatch: pytest.MonkeyPatch, settings: Settings
+) -> None:
+    item = make_item(
+        item_id="ta1",
+        source_id="fake-source",
+        title="தமிழ்நாடு சட்டமன்றத் தேர்தல் அறிவிப்பு",
+        published_at=NOW,
+    )
+    install_fake(monkeypatch, [item])
+    pipeline.collect(settings, [source()])
+
+    db = Database(settings.database_path)
+    stored = db.get_items_since(hours=1)
+    db.close()
+    assert stored[0].language == "ta"
+
+
 def test_collect_does_not_recount_known_items(
     monkeypatch: pytest.MonkeyPatch, settings: Settings
 ) -> None:

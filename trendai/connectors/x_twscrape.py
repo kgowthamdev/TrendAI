@@ -178,7 +178,7 @@ class TwscrapeConnector(BaseConnector):
             for query in queries:
                 results.extend(await _collect(api.search(query, limit=limit)))
             for category in trend_categories:
-                results.extend(await _collect(api.trends(category)))
+                results.extend(await _collect(api.trends(category, limit=limit)))
             return results
 
         try:

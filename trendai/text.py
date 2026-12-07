@@ -334,6 +334,15 @@ def token_set(value: Any) -> set[str]:
     return tokens
 
 
+def detect_language(value: Any, default: str = "en") -> str:
+    """Return ``ta`` when the text contains Tamil script, otherwise ``default``."""
+    text = str(value or "")
+    for char in text:
+        if 0x0B80 <= ord(char) <= 0x0BFF:
+            return "ta"
+    return default
+
+
 def usable_summary(value: Any, min_length: int = 20) -> bool:
     """Reject image filenames, bare URLs and other non-explanatory blurbs."""
     text = clean_text(value)

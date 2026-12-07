@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 from trendai.text import (
     canonical_url,
     clean_text,
+    detect_language,
     jaccard,
     parse_datetime,
     stable_id,
@@ -54,6 +55,12 @@ def test_token_set_supports_tamil_and_drops_numeric_filler() -> None:
 def test_token_set_drops_live_blog_filler() -> None:
     tokens = token_set("LIVE UPDATES 2026: Senate passes bill")
     assert tokens == {"senate", "passes", "bill"}
+
+
+def test_detect_language_identifies_tamil_script() -> None:
+    assert detect_language("தமிழ்நாடு சட்டமன்றத் தேர்தல்") == "ta"
+    assert detect_language("Tamil Nadu assembly election") == "en"
+    assert detect_language("", default="en") == "en"
 
 
 def test_usable_summary_rejects_images_and_bare_urls() -> None:

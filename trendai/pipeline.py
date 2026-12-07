@@ -18,7 +18,7 @@ from .scoring import (
     score_cluster,
     source_overall,
 )
-from .text import canonical_url, parse_datetime, stable_id, utcnow
+from .text import canonical_url, detect_language, parse_datetime, stable_id, utcnow
 
 
 def _normalize_item(
@@ -33,6 +33,8 @@ def _normalize_item(
     item.source_tier = source.tier
     item.source_score = source_overall(source, settings.scoring.get("source_weights"))
     item.canonical_url = canonical_url(item.url)
+    if item.language in {"", "en"}:
+        item.language = detect_language(f"{item.title} {item.summary}")
     item.external_id = item.external_id or item.url or item.title
     item.id = stable_id(item.source_id, item.external_id or item.canonical_url or item.title)
     item.fetched_at = item.fetched_at or now

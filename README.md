@@ -131,6 +131,9 @@ Nitter or `snscrape`; those paths are unreliable or violate the platform. Treat
 the X account as disposable infrastructure and keep the rest of the pipeline
 independent of it.
 
+Full comparison, operational rules and references:
+[`docs/x-source-options.md`](docs/x-source-options.md).
+
 ### X setup
 
 1. Install and log in a **real, established** X account with `twscrape`:

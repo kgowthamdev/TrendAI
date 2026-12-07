@@ -85,6 +85,7 @@ python -m trendai collect --only bbc-tamil,thehindu-tamil-nadu --force
 python -m trendai health                  # failures, latency, provider usage
 python -m trendai stats                   # database counts
 python -m trendai run                     # collect + digest in one command
+python scripts/check_x_handles.py         # revalidate the 50 X handles
 python -m pytest -q                       # test suite
 ```
 
@@ -110,9 +111,13 @@ data/                 generated database, digests, logs (gitignored)
 
 ## X strategy and research findings
 
-The intended primary X source is a **private X List of 50 Tamil/India accounts**
-(20 high priority, 30 normal priority) polled with `twscrape`. X search and X
-trends are separate sources with longer intervals; trends run every 4 hours.
+The primary X source is a **private X List of 50 validated Tamil politics and
+TVK accounts** (20 high priority, 30 normal priority) polled with `twscrape`.
+The list mixes official government/party accounts, Tamil news, independent
+analysts and TVK fan/update accounts, so it is not only fan signal. X search and
+X trends are separate sources. The `twscrape` trends endpoint is **global**, not
+India-specific; use Google Trends India (enabled) or the TwexAPI fallback for
+India trends.
 
 Research into alternatives to account-based scraping found:
 
@@ -134,39 +139,71 @@ independent of it.
 Full comparison, operational rules and references:
 [`docs/x-source-options.md`](docs/x-source-options.md).
 
+### New X accounts: read this first
+
+X treats brand-new accounts plus automation as a high-risk pattern. There is no
+setup that guarantees an account will not be locked. The lower-risk path is:
+
+1. Log in manually in a normal browser and use the account like a human for a
+   few days (follow the list accounts, read, like a few posts). Do not start
+   `twscrape` on a fresh account the same day it was created.
+2. Use one account for collection and keep the second as a cold backup. Do not
+   run both at once.
+3. Start with list checks every 30–60 minutes, not 15. Increase only after a
+   week without challenges.
+4. Do not share passwords in chat or commit them. Prefer manual browser login
+   plus cookie import over password login.
+5. If X asks for email/phone verification, complete it manually. Do not automate
+   verification loops.
+6. If an account is challenged or locked, stop. Do not create replacement
+   accounts to evade the restriction; use TwexAPI or the official API instead.
+
 ### X setup
 
-1. Install and log in a **real, established** X account with `twscrape`:
+**Option A (recommended): manual login + cookie import.** Log in to x.com in a
+normal browser, export the `auth_token` and `ct0` cookies, then add them to
+`twscrape`:
 
-   ```powershell
-   pip install twscrape
-   twscrape --db data/twscrape_accounts.db add_accounts accounts.txt username:password:email:email_password
-   twscrape --db data/twscrape_accounts.db login_accounts
-   twscrape --db data/twscrape_accounts.db accounts
-   ```
+```powershell
+twscrape --db data/twscrape_accounts.db add_cookie your_username "auth_token=...; ct0=..."
+twscrape --db data/twscrape_accounts.db accounts
+```
 
-   The `--db` path must match `providers.twscrape_db` in
-   `config/settings.json` (default `data/twscrape_accounts.db`). Without it,
-   `twscrape` writes `accounts.db` in the current directory and the collector
-   will not find the login. The `accounts.txt` file is gitignored.
+The cookie string is a session credential. Keep it private; the account DB is
+under `data/` and is gitignored.
 
-2. Validate the handles in `config/x_accounts.json` in the X UI, then create a
-   **private X List** with them. The list URL looks like
-   `https://x.com/i/lists/1234567890`; the numeric part is the list ID.
+**Option B: password login** (only for an established account you own):
 
-3. Edit `config/sources.json`:
+```powershell
+twscrape --db data/twscrape_accounts.db add_accounts accounts.txt username:password:email:email_password
+twscrape --db data/twscrape_accounts.db login_accounts
+twscrape --db data/twscrape_accounts.db accounts
+```
 
-   - `x-list`: set `"enabled": true` and replace
-     `"REPLACE_WITH_PRIVATE_LIST_ID"` with the numeric list ID.
-   - `x-search`: set `"enabled": true` if you want keyword monitoring.
-   - `x-trends`: set `"enabled": true` for X trends 4–6×/day
-     (`min_interval_minutes` is already 240).
+The `--db` path must match `providers.twscrape_db` in `config/settings.json`
+(default `data/twscrape_accounts.db`). Without it, `twscrape` writes
+`accounts.db` in the current directory and the collector will not find the
+login. `accounts.txt` is gitignored; delete it after login.
 
-4. Verify:
+**Create the private list.** In the X UI: Lists → Create List → Private, then
+add the 50 handles from `data/x_list_handles.txt` (one per line). Validate each
+handle first; six supplied handles were not found and are listed under
+`excluded_invalid` in `config/x_accounts.json`. The list URL looks like
+`https://x.com/i/lists/1234567890`; the numeric part is the list ID.
 
-   ```powershell
-   python -m trendai test-source x-list --limit 5
-   ```
+**Enable the sources.** Edit `config/sources.json`:
+
+- `x-list`: set `"enabled": true` and replace
+  `"REPLACE_WITH_PRIVATE_LIST_ID"` with the numeric list ID.
+- `x-search`: set `"enabled": true` if you want keyword monitoring.
+- `x-trends`: set `"enabled": true` only if global X trends are useful; India
+  trends come from Google Trends or TwexAPI.
+
+Verify:
+
+```powershell
+python -m trendai test-source x-list --limit 5
+```
 
 ### TwexAPI fallback
 

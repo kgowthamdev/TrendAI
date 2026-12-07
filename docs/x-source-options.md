@@ -53,6 +53,14 @@ Prices move; re-check before buying credits.
 - Use **real, established accounts you own**. Do not buy accounts, use
   temp-email signups or farm identities; that is both unreliable and against
   platform rules.
+- **Fresh accounts are the highest-risk case.** There is no way to guarantee a
+  new account will not be locked once automation starts. Warm up manually for a
+  few days, use one collection account, keep the second as a cold backup, start
+  at 30–60 minute list checks, and stop at the first challenge. Never automate
+  email/phone verification.
+- Prefer **manual browser login + `twscrape add_cookie`** over storing an X
+  password. A cookie string is still a session credential, so keep it out of
+  git and chat. Never paste passwords or cookies into a tracked file.
 - Keep the X List **private** and validate every handle in `config/x_accounts.json`
   before creating it. Handles change, especially after elections.
 - Run list checks every 15–30 minutes, keyword search every 30–60 minutes and

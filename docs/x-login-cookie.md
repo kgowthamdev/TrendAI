@@ -44,6 +44,8 @@ unless you have paid API access.
 4. Add the 50 handles from `data/x_list_handles.txt` (one per line). Confirm each
    handle in the UI first; the six handles that were not found are listed under
    `excluded_invalid` in `config/x_accounts.json`.
+   - Safer phased start: add only the first 20 handles (the high-priority block)
+     for the first week, then add the remaining 30 once collection is stable.
 5. Open the list and copy the numeric ID from the URL:
    `https://x.com/i/lists/1234567890` → `1234567890`.
 

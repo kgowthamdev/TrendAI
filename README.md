@@ -141,6 +141,8 @@ Full comparison, operational rules and references:
 
 ### New X accounts: read this first
 
+Step-by-step safe path: [`docs/x-login-cookie.md`](docs/x-login-cookie.md).
+
 X treats brand-new accounts plus automation as a high-risk pattern. There is no
 setup that guarantees an account will not be locked. The lower-risk path is:
 

@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "trendai"
+version = "0.1.0"
+description = "Source collection, reliability scoring and daily niche digest"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+x = ["twscrape>=0.12"]
+reddit = ["praw>=7.7"]
+dev = ["pytest>=8"]
+
+[project.scripts]
+trendai = "trendai.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["trendai*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

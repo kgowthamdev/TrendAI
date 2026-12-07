@@ -1,0 +1,4 @@
+# Core runtime has no third-party dependencies.
+# Optional live adapters:
+twscrape>=0.12
+praw>=7.7

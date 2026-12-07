@@ -1,0 +1,64 @@
+from __future__ import annotations
+
+from datetime import datetime, timezone
+
+from trendai.text import (
+    canonical_url,
+    clean_text,
+    jaccard,
+    parse_datetime,
+    stable_id,
+    strip_html,
+    token_set,
+    truncate,
+)
+
+
+def test_canonical_url_strips_tracking_and_normalizes() -> None:
+    url = "HTTPS://www.Example.com/Story/?utm_source=x&b=2&a=1#frag"
+    assert canonical_url(url) == "https://example.com/Story?a=1&b=2"
+
+
+def test_canonical_url_keeps_meaningful_query() -> None:
+    url = "https://example.com/search?q=supreme+court&page=2"
+    assert canonical_url(url) == "https://example.com/search?page=2&q=supreme+court"
+
+
+def test_parse_datetime_handles_common_formats() -> None:
+    iso_value = parse_datetime("2026-12-06T10:30:00Z")
+    assert iso_value == datetime(2026, 12, 6, 10, 30, tzinfo=timezone.utc)
+
+    rfc_value = parse_datetime("Sat, 06 Dec 2026 10:30:00 GMT")
+    assert rfc_value == datetime(2026, 12, 6, 10, 30, tzinfo=timezone.utc)
+
+    epoch_value = parse_datetime(1765017000)
+    assert epoch_value.tzinfo is not None
+
+
+def test_token_set_removes_stopwords_and_punctuation() -> None:
+    tokens = token_set("The Senate passed a bill — and the vote was close!")
+    assert "senate" in tokens
+    assert "bill" in tokens
+    assert "the" not in tokens
+    assert "and" not in tokens
+
+
+def test_jaccard_bounds() -> None:
+    assert jaccard({"a", "b"}, {"a", "b"}) == 1.0
+    assert jaccard({"a"}, {"b"}) == 0.0
+    assert jaccard(set(), {"a"}) == 0.0
+
+
+def test_strip_html_and_clean_text() -> None:
+    assert strip_html("<p>Hello <b>world</b> &amp; friends</p>") == "Hello world & friends"
+    assert clean_text("  a\n\t b  ") == "a b"
+
+
+def test_truncate() -> None:
+    assert truncate("abcdef", 4) == "abc\u2026"
+    assert truncate("abc", 10) == "abc"
+
+
+def test_stable_id_is_deterministic() -> None:
+    assert stable_id("a", "b") == stable_id("a", "b")
+    assert stable_id("a", "b") != stable_id("a", "c")

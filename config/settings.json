@@ -1,0 +1,86 @@
+{
+  "database_path": "data/trendai.sqlite3",
+  "digest_dir": "data/digests",
+  "request_timeout_seconds": 25,
+  "max_workers": 8,
+  "user_agent": "Mozilla/5.0 (compatible; TrendAI/0.1; +https://example.local)",
+  "daily_min_updates": 30,
+  "daily_max_updates": 80,
+  "niche": {
+    "name": "politics",
+    "keywords": [
+      "election",
+      "electoral",
+      "ballot",
+      "parliament",
+      "congress",
+      "senate",
+      "house",
+      "court",
+      "supreme court",
+      "judge",
+      "president",
+      "prime minister",
+      "cabinet",
+      "minister",
+      "bill",
+      "legislation",
+      "veto",
+      "vote",
+      "campaign",
+      "policy",
+      "government",
+      "opposition",
+      "coalition",
+      "sanction",
+      "treaty",
+      "summit",
+      "war",
+      "ceasefire",
+      "military",
+      "diplomacy",
+      "immigration",
+      "inflation",
+      "tariff",
+      "budget",
+      "protest"
+    ]
+  },
+  "scoring": {
+    "freshness_half_life_hours": 12.0,
+    "source_weights": {
+      "trust": 0.45,
+      "freshness": 0.2,
+      "operational": 0.15,
+      "coverage": 0.1,
+      "independence": 0.1
+    },
+    "cluster": {
+      "confidence_source_weight": 1.0,
+      "confidence_corroboration_step": 6.0,
+      "evidence_bonus_official": 10.0,
+      "evidence_bonus_wire": 6.0,
+      "volume_base": 20.0,
+      "volume_step": 15.0,
+      "diversity_base": 20.0,
+      "diversity_step": 20.0,
+      "novelty_fresh_hours": 6.0,
+      "persistence_step": 20.0
+    }
+  },
+  "providers": {
+    "twscrape_db": "data/twscrape_accounts.db",
+    "twexapi_key_env": "TWEXAPI_API_KEY"
+  },
+  "budgets": {
+    "x_twscrape": { "daily_runs": 200, "daily_items": 3000 },
+    "x_twexapi": { "daily_runs": 20, "daily_items": 400 },
+    "reddit_arctic": { "daily_runs": 200, "daily_items": 3000 },
+    "reddit_praw": { "daily_runs": 200, "daily_items": 3000 },
+    "bluesky": { "daily_runs": 200, "daily_items": 3000 },
+    "rss": { "daily_runs": 800, "daily_items": 8000 },
+    "youtube": { "daily_runs": 200, "daily_items": 1000 },
+    "manual_json": { "daily_runs": 200, "daily_items": 500 },
+    "gdelt": { "daily_runs": 30, "daily_items": 300 }
+  }
+}

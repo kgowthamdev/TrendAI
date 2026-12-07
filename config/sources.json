@@ -1,0 +1,661 @@
+{
+  "sources": [
+    {
+      "id": "bbc-world",
+      "name": "BBC News - World",
+      "connector": "rss",
+      "enabled": true,
+      "type": "outlet",
+      "tier": 2,
+      "trust": 88,
+      "freshness": 92,
+      "operational": 90,
+      "coverage": 92,
+      "independence": 80,
+      "min_interval_minutes": 30,
+      "tags": ["wire-like", "world"],
+      "params": {
+        "url": "https://feeds.bbci.co.uk/news/world/rss.xml",
+        "max_items": 20,
+        "item_kind": "article"
+      }
+    },
+    {
+      "id": "bbc-politics",
+      "name": "BBC News - Politics",
+      "connector": "rss",
+      "enabled": true,
+      "type": "outlet",
+      "tier": 2,
+      "trust": 88,
+      "freshness": 92,
+      "operational": 90,
+      "coverage": 85,
+      "independence": 80,
+      "min_interval_minutes": 30,
+      "tags": ["politics"],
+      "params": {
+        "url": "https://feeds.bbci.co.uk/news/politics/rss.xml",
+        "max_items": 15,
+        "item_kind": "article"
+      }
+    },
+    {
+      "id": "npr-news",
+      "name": "NPR - News",
+      "connector": "rss",
+      "enabled": true,
+      "type": "outlet",
+      "tier": 2,
+      "trust": 86,
+      "freshness": 90,
+      "operational": 88,
+      "coverage": 80,
+      "independence": 78,
+      "min_interval_minutes": 30,
+      "tags": ["us", "politics"],
+      "params": {
+        "url": "https://feeds.npr.org/1001/rss.xml",
+        "max_items": 20,
+        "item_kind": "article"
+      }
+    },
+    {
+      "id": "aljazeera-all",
+      "name": "Al Jazeera English",
+      "connector": "rss",
+      "enabled": true,
+      "type": "outlet",
+      "tier": 2,
+      "trust": 78,
+      "freshness": 90,
+      "operational": 86,
+      "coverage": 85,
+      "independence": 70,
+      "min_interval_minutes": 30,
+      "tags": ["world", "middle-east"],
+      "params": {
+        "url": "https://www.aljazeera.com/xml/rss/all.xml",
+        "max_items": 20,
+        "item_kind": "article"
+      }
+    },
+    {
+      "id": "dw-news",
+      "name": "DW News",
+      "connector": "rss",
+      "enabled": true,
+      "type": "outlet",
+      "tier": 2,
+      "trust": 84,
+      "freshness": 88,
+      "operational": 86,
+      "coverage": 80,
+      "independence": 76,
+      "min_interval_minutes": 30,
+      "tags": ["world", "europe"],
+      "params": {
+        "url": "https://rss.dw.com/rdf/rss-en-all",
+        "max_items": 15,
+        "item_kind": "article"
+      }
+    },
+    {
+      "id": "france24-en",
+      "name": "France 24 English",
+      "connector": "rss",
+      "enabled": true,
+      "type": "outlet",
+      "tier": 2,
+      "trust": 82,
+      "freshness": 88,
+      "operational": 84,
+      "coverage": 80,
+      "independence": 74,
+      "min_interval_minutes": 30,
+      "tags": ["world", "europe"],
+      "params": {
+        "url": "https://www.france24.com/en/rss",
+        "max_items": 15,
+        "item_kind": "article"
+      }
+    },
+    {
+      "id": "guardian-world",
+      "name": "The Guardian - World",
+      "connector": "rss",
+      "enabled": true,
+      "type": "outlet",
+      "tier": 2,
+      "trust": 82,
+      "freshness": 90,
+      "operational": 86,
+      "coverage": 85,
+      "independence": 75,
+      "min_interval_minutes": 30,
+      "tags": ["world"],
+      "params": {
+        "url": "https://www.theguardian.com/world/rss",
+        "max_items": 20,
+        "item_kind": "article"
+      }
+    },
+    {
+      "id": "guardian-politics",
+      "name": "The Guardian - Politics",
+      "connector": "rss",
+      "enabled": true,
+      "type": "outlet",
+      "tier": 2,
+      "trust": 82,
+      "freshness": 91,
+      "operational": 86,
+      "coverage": 82,
+      "independence": 75,
+      "min_interval_minutes": 30,
+      "tags": ["politics", "uk"],
+      "params": {
+        "url": "https://www.theguardian.com/politics/rss",
+        "max_items": 15,
+        "item_kind": "article"
+      }
+    },
+    {
+      "id": "pbs-politics",
+      "name": "PBS NewsHour - Politics",
+      "connector": "rss",
+      "enabled": true,
+      "type": "outlet",
+      "tier": 2,
+      "trust": 86,
+      "freshness": 88,
+      "operational": 88,
+      "coverage": 75,
+      "independence": 80,
+      "min_interval_minutes": 30,
+      "tags": ["us", "politics"],
+      "params": {
+        "url": "https://www.pbs.org/newshour/feeds/rss/politics",
+        "max_items": 15,
+        "item_kind": "article"
+      }
+    },
+    {
+      "id": "politico-politics",
+      "name": "Politico - Politics",
+      "connector": "rss",
+      "enabled": true,
+      "type": "outlet",
+      "tier": 2,
+      "trust": 82,
+      "freshness": 91,
+      "operational": 88,
+      "coverage": 80,
+      "independence": 76,
+      "min_interval_minutes": 30,
+      "tags": ["us", "politics"],
+      "params": {
+        "url": "https://rss.politico.com/politics-news.xml",
+        "max_items": 20,
+        "item_kind": "article"
+      }
+    },
+    {
+      "id": "thehill",
+      "name": "The Hill",
+      "connector": "rss",
+      "enabled": true,
+      "type": "outlet",
+      "tier": 2,
+      "trust": 80,
+      "freshness": 90,
+      "operational": 86,
+      "coverage": 75,
+      "independence": 74,
+      "min_interval_minutes": 30,
+      "tags": ["us", "politics"],
+      "params": {
+        "url": "https://thehill.com/feed/",
+        "max_items": 20,
+        "item_kind": "article"
+      }
+    },
+    {
+      "id": "un-news",
+      "name": "UN News",
+      "connector": "rss",
+      "enabled": true,
+      "type": "official",
+      "tier": 1,
+      "trust": 92,
+      "freshness": 85,
+      "operational": 84,
+      "coverage": 75,
+      "independence": 70,
+      "min_interval_minutes": 60,
+      "tags": ["official", "world"],
+      "params": {
+        "url": "https://news.un.org/feed/subscribe/en/news/all/rss.xml",
+        "max_items": 15,
+        "item_kind": "article"
+      }
+    },
+    {
+      "id": "uk-gov-news",
+      "name": "UK Government - News & Communications",
+      "connector": "rss",
+      "enabled": true,
+      "type": "official",
+      "tier": 1,
+      "trust": 96,
+      "freshness": 80,
+      "operational": 86,
+      "coverage": 60,
+      "independence": 95,
+      "min_interval_minutes": 60,
+      "tags": ["official", "uk"],
+      "params": {
+        "url": "https://www.gov.uk/search/news-and-communications.atom",
+        "max_items": 15,
+        "item_kind": "official"
+      }
+    },
+    {
+      "id": "us-federal-register",
+      "name": "US Federal Register - Rules",
+      "connector": "rss",
+      "enabled": true,
+      "type": "official",
+      "tier": 1,
+      "trust": 96,
+      "freshness": 85,
+      "operational": 88,
+      "coverage": 70,
+      "independence": 95,
+      "min_interval_minutes": 60,
+      "tags": ["official", "us", "regulation"],
+      "params": {
+        "url": "https://www.federalregister.gov/api/v1/documents.rss?conditions%5Btype%5D%5B%5D=RULE&conditions%5Bterm%5D=politics",
+        "max_items": 15,
+        "item_kind": "official"
+      }
+    },
+    {
+      "id": "us-congress-bills",
+      "name": "US Congress - Most Viewed Bills",
+      "connector": "rss",
+      "enabled": true,
+      "type": "official",
+      "tier": 1,
+      "trust": 94,
+      "freshness": 80,
+      "operational": 82,
+      "coverage": 65,
+      "independence": 95,
+      "min_interval_minutes": 120,
+      "tags": ["official", "us", "legislation"],
+      "params": {
+        "url": "https://www.congress.gov/rss/most-viewed-bills.xml",
+        "max_items": 15,
+        "item_kind": "official"
+      }
+    },
+    {
+      "id": "eu-commission",
+      "name": "European Commission - Press Corner",
+      "connector": "rss",
+      "enabled": true,
+      "type": "official",
+      "tier": 1,
+      "trust": 94,
+      "freshness": 85,
+      "operational": 84,
+      "coverage": 75,
+      "independence": 88,
+      "min_interval_minutes": 60,
+      "tags": ["official", "eu"],
+      "params": {
+        "url": "https://ec.europa.eu/commission/presscorner/api/rss?language=en",
+        "max_items": 15,
+        "item_kind": "official"
+      }
+    },
+    {
+      "id": "us-state-dept",
+      "name": "US State Department - Press Releases",
+      "connector": "rss",
+      "enabled": true,
+      "type": "official",
+      "tier": 1,
+      "trust": 93,
+      "freshness": 85,
+      "operational": 84,
+      "coverage": 70,
+      "independence": 90,
+      "min_interval_minutes": 60,
+      "tags": ["official", "us", "diplomacy"],
+      "params": {
+        "url": "https://www.state.gov/rss-feed/press-releases/feed/",
+        "max_items": 15,
+        "item_kind": "official"
+      }
+    },
+    {
+      "id": "google-news-politics",
+      "name": "Google News - Politics",
+      "connector": "rss",
+      "enabled": true,
+      "type": "aggregator",
+      "tier": 2,
+      "trust": 68,
+      "freshness": 95,
+      "operational": 88,
+      "coverage": 95,
+      "independence": 35,
+      "min_interval_minutes": 30,
+      "tags": ["aggregator", "discovery"],
+      "params": {
+        "url": "https://news.google.com/rss/search?q=politics&hl=en-US&gl=US&ceid=US:en",
+        "max_items": 25,
+        "item_kind": "article"
+      }
+    },
+    {
+      "id": "google-news-elections",
+      "name": "Google News - Elections",
+      "connector": "rss",
+      "enabled": true,
+      "type": "aggregator",
+      "tier": 2,
+      "trust": 68,
+      "freshness": 95,
+      "operational": 88,
+      "coverage": 90,
+      "independence": 35,
+      "min_interval_minutes": 45,
+      "tags": ["aggregator", "elections"],
+      "params": {
+        "url": "https://news.google.com/rss/search?q=election&hl=en-US&gl=US&ceid=US:en",
+        "max_items": 20,
+        "item_kind": "article"
+      }
+    },
+    {
+      "id": "google-news-courts",
+      "name": "Google News - Courts",
+      "connector": "rss",
+      "enabled": true,
+      "type": "aggregator",
+      "tier": 2,
+      "trust": 68,
+      "freshness": 95,
+      "operational": 88,
+      "coverage": 85,
+      "independence": 35,
+      "min_interval_minutes": 60,
+      "tags": ["aggregator", "courts"],
+      "params": {
+        "url": "https://news.google.com/rss/search?q=%22supreme+court%22&hl=en-US&gl=US&ceid=US:en",
+        "max_items": 20,
+        "item_kind": "article"
+      }
+    },
+    {
+      "id": "google-trends-us",
+      "name": "Google Trends - United States",
+      "connector": "rss",
+      "enabled": true,
+      "type": "trends",
+      "tier": 2,
+      "trust": 65,
+      "freshness": 99,
+      "operational": 85,
+      "coverage": 40,
+      "independence": 50,
+      "min_interval_minutes": 120,
+      "tags": ["trends", "discovery"],
+      "params": {
+        "url": "https://trends.google.com/trending/rss?geo=US",
+        "max_items": 20,
+        "item_kind": "trend"
+      }
+    },
+    {
+      "id": "youtube-politics",
+      "name": "YouTube - Politics & World Channels",
+      "connector": "youtube",
+      "enabled": true,
+      "type": "video",
+      "tier": 2,
+      "trust": 80,
+      "freshness": 88,
+      "operational": 80,
+      "coverage": 70,
+      "independence": 60,
+      "min_interval_minutes": 60,
+      "tags": ["video", "world"],
+      "params": {
+        "channel_ids": [
+          "UC16niRr50-MSBwiO3YDb3RA",
+          "UChqUTb7kYRX8-EiaN3XFrSQ",
+          "UC6ZFN9Tx6xh-skXCuRHCDpQ",
+          "UCNye-wNBqNL5ZzHSJj3l8Bg",
+          "UCknLrEdhRCp1aegoMqRaCZg"
+        ],
+        "max_items_per_channel": 4
+      }
+    },
+    {
+      "id": "bluesky-wires",
+      "name": "Bluesky - Reuters / AP / AFP",
+      "connector": "bluesky",
+      "enabled": true,
+      "type": "social_bluesky",
+      "tier": 3,
+      "trust": 68,
+      "freshness": 95,
+      "operational": 85,
+      "coverage": 60,
+      "independence": 55,
+      "min_interval_minutes": 60,
+      "tags": ["social", "wire-like"],
+      "params": {
+        "actors": ["reuters.com", "apnews.com", "afp.com"],
+        "limit_per_actor": 8
+      }
+    },
+    {
+      "id": "bluesky-outlets",
+      "name": "Bluesky - Major Outlets",
+      "connector": "bluesky",
+      "enabled": true,
+      "type": "social_bluesky",
+      "tier": 3,
+      "trust": 60,
+      "freshness": 95,
+      "operational": 85,
+      "coverage": 60,
+      "independence": 50,
+      "min_interval_minutes": 60,
+      "tags": ["social", "outlets"],
+      "params": {
+        "actors": [
+          "nytimes.com",
+          "washingtonpost.com",
+          "npr.org",
+          "politico.com",
+          "theguardian.com"
+        ],
+        "limit_per_actor": 8
+      }
+    },
+    {
+      "id": "reddit-signal",
+      "name": "Reddit - Politics Signal",
+      "connector": "reddit_arctic",
+      "enabled": true,
+      "type": "social_reddit",
+      "tier": 3,
+      "trust": 40,
+      "freshness": 95,
+      "operational": 80,
+      "coverage": 55,
+      "independence": 45,
+      "min_interval_minutes": 30,
+      "tags": ["social", "signal"],
+      "params": {
+        "subreddits": ["politics", "worldnews", "geopolitics", "NeutralPolitics"],
+        "limit_per_subreddit": 10,
+        "sort": "desc"
+      }
+    },
+    {
+      "id": "reddit-praw",
+      "name": "Reddit - Official API (PRAW)",
+      "connector": "reddit_praw",
+      "enabled": false,
+      "type": "social_reddit",
+      "tier": 3,
+      "trust": 40,
+      "freshness": 95,
+      "operational": 75,
+      "coverage": 55,
+      "independence": 45,
+      "min_interval_minutes": 30,
+      "tags": ["social", "official-api", "setup-required"],
+      "params": {
+        "subreddits": ["politics", "worldnews", "geopolitics", "NeutralPolitics"],
+        "limit_per_subreddit": 10,
+        "sort": "new"
+      }
+    },
+    {
+      "id": "x-list",
+      "name": "X - Private List (50 accounts)",
+      "connector": "x_twscrape",
+      "enabled": false,
+      "type": "social_x",
+      "tier": 3,
+      "trust": 55,
+      "freshness": 97,
+      "operational": 80,
+      "coverage": 60,
+      "independence": 45,
+      "min_interval_minutes": 20,
+      "tags": ["x", "list", "setup-required"],
+      "params": {
+        "db_path": "data/twscrape_accounts.db",
+        "list_ids": ["REPLACE_WITH_PRIVATE_LIST_ID"],
+        "per_query_limit": 25,
+        "max_items": 80
+      }
+    },
+    {
+      "id": "x-search",
+      "name": "X - Search Queries",
+      "connector": "x_twscrape",
+      "enabled": false,
+      "type": "social_x",
+      "tier": 3,
+      "trust": 55,
+      "freshness": 97,
+      "operational": 80,
+      "coverage": 55,
+      "independence": 45,
+      "min_interval_minutes": 30,
+      "tags": ["x", "search", "setup-required"],
+      "params": {
+        "db_path": "data/twscrape_accounts.db",
+        "search_queries": [
+          "(politics OR election) lang:en -is:retweet",
+          "(congress OR senate OR parliament) lang:en -is:retweet",
+          "(\"supreme court\" OR ruling) lang:en -is:retweet"
+        ],
+        "per_query_limit": 15,
+        "max_items": 45
+      }
+    },
+    {
+      "id": "x-trends",
+      "name": "X - Trends",
+      "connector": "x_twscrape",
+      "enabled": false,
+      "type": "social_x",
+      "tier": 3,
+      "trust": 50,
+      "freshness": 99,
+      "operational": 80,
+      "coverage": 40,
+      "independence": 45,
+      "min_interval_minutes": 240,
+      "tags": ["x", "trends", "setup-required"],
+      "params": {
+        "db_path": "data/twscrape_accounts.db",
+        "trend_categories": ["trending", "news"],
+        "max_items": 20
+      }
+    },
+    {
+      "id": "x-fallback-twexapi",
+      "name": "X - TwexAPI Fallback",
+      "connector": "x_twexapi",
+      "enabled": false,
+      "type": "social_x",
+      "tier": 3,
+      "trust": 50,
+      "freshness": 95,
+      "operational": 70,
+      "coverage": 50,
+      "independence": 40,
+      "min_interval_minutes": 60,
+      "tags": ["x", "fallback", "setup-required"],
+      "params": {
+        "api_key_env": "TWEXAPI_API_KEY",
+        "base_url": "https://api.twexapi.io",
+        "search_queries": ["politics", "election", "congress"],
+        "per_query_limit": 10,
+        "max_items": 30,
+        "trend_country": "united-states"
+      }
+    },
+    {
+      "id": "gdelt-politics",
+      "name": "GDELT - Global Politics",
+      "connector": "gdelt",
+      "enabled": false,
+      "type": "aggregator",
+      "tier": 2,
+      "trust": 72,
+      "freshness": 90,
+      "operational": 70,
+      "coverage": 90,
+      "independence": 45,
+      "min_interval_minutes": 120,
+      "tags": ["aggregator", "global", "rate-limited"],
+      "params": {
+        "queries": ["politics", "election", "ceasefire"],
+        "max_items_per_query": 8,
+        "timespan": "1d",
+        "sort": "hybridrel"
+      }
+    },
+    {
+      "id": "manual-queue",
+      "name": "Manual Link Queue",
+      "connector": "manual_json",
+      "enabled": true,
+      "type": "manual",
+      "tier": 2,
+      "trust": 60,
+      "freshness": 60,
+      "operational": 80,
+      "coverage": 50,
+      "independence": 50,
+      "min_interval_minutes": 0,
+      "tags": ["fallback", "manual"],
+      "params": {
+        "path": "data/manual_items.json"
+      }
+    }
+  ]
+}

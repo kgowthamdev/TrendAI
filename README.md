@@ -140,14 +140,15 @@ Full comparison, operational rules and references:
 
    ```powershell
    pip install twscrape
-   twscrape add_accounts accounts.txt username:password:email:email_password
-   twscrape login_accounts
-   twscrape accounts
+   twscrape --db data/twscrape_accounts.db add_accounts accounts.txt username:password:email:email_password
+   twscrape --db data/twscrape_accounts.db login_accounts
+   twscrape --db data/twscrape_accounts.db accounts
    ```
 
-   Keep the account DB path aligned with `providers.twscrape_db` in
-   `config/settings.json` (default `data/twscrape_accounts.db`). The
-   `accounts.txt` file is gitignored.
+   The `--db` path must match `providers.twscrape_db` in
+   `config/settings.json` (default `data/twscrape_accounts.db`). Without it,
+   `twscrape` writes `accounts.db` in the current directory and the collector
+   will not find the login. The `accounts.txt` file is gitignored.
 
 2. Validate the handles in `config/x_accounts.json` in the X UI, then create a
    **private X List** with them. The list URL looks like

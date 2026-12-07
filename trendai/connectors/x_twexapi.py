@@ -51,9 +51,16 @@ class TwexAPIConnector(BaseConnector):
             raise ConnectorError(f"{source.id}: {key_env} is not set")
 
         base_url = str(source.params.get("base_url", "https://api.twexapi.io")).rstrip("/")
+        list_ids = [str(value).strip() for value in source.params.get("list_ids", []) if str(value).strip()]
+        accounts = [
+            str(value).strip().lstrip("@")
+            for value in source.params.get("accounts", [])
+            if str(value).strip()
+        ]
         queries = [str(value).strip() for value in source.params.get("search_queries", []) if str(value).strip()]
         limit = as_int(source.params.get("per_query_limit", 20), 20)
         max_items = as_int(source.params.get("max_items", 80), 80)
+        max_pages = max(1, as_int(source.params.get("max_pages", 1), 1))
         sort_by = str(source.params.get("sort_by", "Latest"))
         trend_country = str(source.params.get("trend_country", "")).strip()
         overall = source_overall(source, settings.scoring.get("source_weights"))
@@ -63,7 +70,64 @@ class TwexAPIConnector(BaseConnector):
         items: list[Item] = []
         errors: list[str] = []
 
+        # A list timeline is the cheapest way to monitor many creators: one
+        # cursor-based call returns recent posts from every account on the list.
+        for list_id in list_ids:
+            if not list_id.isdigit():
+                errors.append(f"list {list_id}: not a numeric X list id")
+                continue
+            cursor: str | None = None
+            for _ in range(max_pages):
+                if len(items) >= max_items:
+                    break
+                body: dict[str, Any] = {"list_id": list_id}
+                if cursor:
+                    body["next_cursor"] = cursor
+                try:
+                    payload = client.post_json(
+                        f"{base_url}/twitter/list/tweets/page",
+                        body,
+                        headers=headers,
+                    )
+                except Exception as exc:
+                    errors.append(f"list {list_id}: {exc}")
+                    break
+                for tweet in _extract_items(payload):
+                    item = self._tweet_to_item(tweet, source, overall, now)
+                    if item:
+                        items.append(item)
+                    if len(items) >= max_items:
+                        break
+                if len(items) >= max_items:
+                    break
+                cursor = payload.get("next_cursor") if isinstance(payload, dict) else None
+                if not cursor or not (isinstance(payload, dict) and payload.get("has_next_page")):
+                    break
+
+        # Account timelines are useful when there is no list yet. Keep the
+        # per-account count small because billing is per returned post.
+        for account in accounts:
+            if len(items) >= max_items:
+                break
+            try:
+                payload = client.post_json(
+                    f"{base_url}/twitter/{quote(account)}/timeline",
+                    {"count": limit},
+                    headers=headers,
+                )
+            except Exception as exc:
+                errors.append(f"account {account}: {exc}")
+                continue
+            for tweet in _extract_items(payload)[:limit]:
+                item = self._tweet_to_item(tweet, source, overall, now)
+                if item:
+                    items.append(item)
+                if len(items) >= max_items:
+                    break
+
         for query in queries:
+            if len(items) >= max_items:
+                break
             body = {
                 "searchTerms": [query],
                 "maxItems": limit,
@@ -82,16 +146,17 @@ class TwexAPIConnector(BaseConnector):
                 item = self._tweet_to_item(tweet, source, overall, now)
                 if item:
                     items.append(item)
-            if len(items) >= max_items:
-                break
+                if len(items) >= max_items:
+                    break
 
         if trend_country and len(items) < max_items:
+            count = min(limit, max_items - len(items))
             try:
                 payload = client.get_json(
-                    f"{base_url}/twitter/global-trending/tweets?country={quote(trend_country)}",
+                    f"{base_url}/twitter/global-trending/tweets?country={quote(trend_country)}&count={count}",
                     headers=headers,
                 )
-                for tweet in _extract_items(payload)[: max_items - len(items)]:
+                for tweet in _extract_items(payload)[:count]:
                     item = self._tweet_to_item(tweet, source, overall, now, kind="x_trend")
                     if item:
                         item.tags.append("trend")

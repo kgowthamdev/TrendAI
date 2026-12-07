@@ -21,6 +21,7 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "user_agent": "Mozilla/5.0 (compatible; TrendAI/0.1; +https://example.local)",
     "daily_min_updates": 30,
     "daily_max_updates": 80,
+    "max_item_age_hours": 72,
     "niche": {
         "name": "politics",
         "keywords": [
@@ -44,6 +45,10 @@ DEFAULT_SETTINGS: dict[str, Any] = {
             "ceasefire",
             "diplomacy",
         ],
+        "primary_keywords": [],
+        "creator_keywords": [],
+        "focus_min_share": 0.50,
+        "focus_max_share": 0.75,
     },
     "scoring": {
         "freshness_half_life_hours": 12.0,
@@ -119,8 +124,13 @@ class Settings:
     user_agent: str
     daily_min_updates: int
     daily_max_updates: int
+    max_item_age_hours: int
     niche_name: str
     niche_keywords: list[str]
+    niche_primary_keywords: list[str]
+    niche_creator_keywords: list[str]
+    niche_focus_min_share: float
+    niche_focus_max_share: float
     scoring: dict[str, Any]
     providers: dict[str, Any]
     budgets: dict[str, dict[str, int]]
@@ -138,8 +148,13 @@ class Settings:
             user_agent=str(merged.get("user_agent", DEFAULT_SETTINGS["user_agent"])),
             daily_min_updates=int(merged.get("daily_min_updates", 30)),
             daily_max_updates=int(merged.get("daily_max_updates", 80)),
+            max_item_age_hours=int(merged.get("max_item_age_hours", 72)),
             niche_name=str(niche.get("name", "general")),
             niche_keywords=list(niche.get("keywords", [])),
+            niche_primary_keywords=list(niche.get("primary_keywords", [])),
+            niche_creator_keywords=list(niche.get("creator_keywords", [])),
+            niche_focus_min_share=float(niche.get("focus_min_share", 0.50)),
+            niche_focus_max_share=float(niche.get("focus_max_share", 0.75)),
             scoring=dict(merged.get("scoring", {})),
             providers=dict(merged.get("providers", {})),
             budgets={

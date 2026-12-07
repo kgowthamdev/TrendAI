@@ -1,13 +1,17 @@
-# TrendAI — source layer
+# TrendAI — Tamil Nadu and India source layer
 
-A low-cost niche intelligence pipeline for politics/world news. It collects
-public signals from X, Reddit, wires, official sources, YouTube, Bluesky,
-Google News/Trends and GDELT, then normalizes, clusters, scores and ranks them
-into a daily digest of roughly 30–80 updates.
+A low-cost source-intelligence pipeline for a **Tamil politics, India politics
+and Tamil creator** niche. It collects public signals from X, Reddit, Tamil and
+national outlets, official sources, YouTube, Bluesky, Google News/Trends and a
+manual queue, then normalizes, clusters, scores and ranks them into a daily
+digest of roughly 30–80 updates.
 
-This repository implements **only the source collection and reliability
-layer**. Drafting, approval and publishing are deliberately out of scope for
-now; the digest is designed to be the input for those later layers.
+This repository implements **only the source collection and reliability layer**.
+Drafting, approval and publishing are deliberately out of scope for now; the
+digest is the hand-off point for those later layers.
+
+The design rule is simple: **X and Reddit are signal/sentiment sources; official
+sources and credible outlets carry the factual weight.** Scores enforce that.
 
 ## What it does
 
@@ -19,12 +23,33 @@ now; the digest is designed to be the input for those later layers.
    weighted above summary text and a final near-duplicate pass at digest time.
 4. Scores sources, updates and trends out of 100.
 5. Writes a daily JSON + Markdown digest capped at 80 updates, with a target
-   minimum of 30 on normal days.
+   minimum of 30 on normal days, and keeps at least half of the digest on
+   Tamil Nadu stories when enough coverage exists.
 6. Tracks source health, provider usage and per-source run intervals so the
    system degrades predictably when a source or account breaks.
 
-The design rule is simple: **X and Reddit are signal/sentiment sources; official
-sources and credible outlets carry the factual weight.** Scores enforce that.
+## Source mix
+
+`config/sources.json` contains 39 sources; 32 are enabled out of the box:
+
+- **Tamil outlets and TV:** BBC Tamil, The Hindu Tamil Nadu, Indian Express
+  Chennai, The News Minute, The Federal, The South First, Polimer News,
+  News7 Tamil, Asianet Tamil.
+- **National India outlets:** The Hindu National, Indian Express India, Deccan
+  Herald, Hindustan Times, Times of India, Economic Times Politics, LiveMint
+  Politics.
+- **Official and discovery feeds:** Google News queries for PIB, ECI, Tamil Nadu
+  Government, Parliament, Supreme Court, Tamil/TN/India politics, Kollywood and
+  Tamil creators, plus Google Trends India.
+- **Video and social:** two Tamil YouTube channel feeds, Bluesky India outlets,
+  and Arctic Shift Reddit (`TamilNadu`, `Chennai`, `india`, `IndianPolitics`,
+  `kollywood`, `Tamil`).
+- **Fallbacks:** manual JSON queue.
+
+Disabled until configured or deliberately re-enabled: `x-list`, `x-search`,
+`x-trends` (twscrape), `x-fallback-twexapi`, `reddit-praw`, `gdelt-india`, and
+`india-today` (TLS certificate problem at the source). Each carries a tag such
+as `setup-required`, `rate-limited` or `tls-issue`.
 
 ## Quick start
 
@@ -48,17 +73,15 @@ Outputs:
 - `data/digests/YYYY-MM-DD.json` — machine-readable digest
 - `data/digests/YYYY-MM-DD.md` — human-readable digest
 
-A first run works without X or Reddit credentials: BBC, NPR, Al Jazeera, DW,
-France 24, Guardian, PBS, Politico, The Hill, UN News, UK Government, Federal
-Register, Congress, EU Commission, State Department, Google News/Trends,
-YouTube, Bluesky and Arctic Shift Reddit are enabled out of the box.
+A first run works without X or Reddit credentials. The RSS, YouTube, Bluesky,
+Google News/Trends, Arctic Shift and manual sources are enabled by default.
 
 Useful commands:
 
 ```powershell
 python -m trendai sources                 # list sources, scores, intervals
-python -m trendai test-source bbc-world   # fetch one source without writing
-python -m trendai collect --only bbc-world,npr-news --force
+python -m trendai test-source bbc-tamil   # fetch one source without writing
+python -m trendai collect --only bbc-tamil,thehindu-tamil-nadu --force
 python -m trendai health                  # failures, latency, provider usage
 python -m trendai stats                   # database counts
 python -m trendai run                     # collect + digest in one command
@@ -85,9 +108,30 @@ tests/                offline tests with mocked connectors
 data/                 generated database, digests, logs (gitignored)
 ```
 
-## X setup (primary social source)
+## X strategy and research findings
 
-X is optional for the first run but is the intended primary signal source.
+The intended primary X source is a **private X List of 50 Tamil/India accounts**
+(20 high priority, 30 normal priority) polled with `twscrape`. X search and X
+trends are separate sources with longer intervals; trends run every 4 hours.
+
+Research into alternatives to account-based scraping found:
+
+| Option | Cost | Trade-off |
+|--------|------|-----------|
+| `twscrape` + real accounts | Free | Needs established accounts, cookies and a private list; accounts can be locked |
+| Official X API | ~$0.005 per post read, no free tier | Reliable and compliant, but expensive for continuous list polling |
+| twitterapi.io / Xquik | ~$0.15 per 1k tweets | Simple API, but a third-party dependency and paid at volume |
+| TwittrAPI | ~$0.065–0.10 per 1k calls | Cheap, less proven |
+| TwexAPI | 20k free credits, then ~$0.05 per 1k reads | Good emergency fallback; free credits expire |
+
+**Recommendation:** keep `twscrape` as the primary adapter because it is the only
+zero-marginal-cost option for 50-account list monitoring, and keep TwexAPI as a
+disabled-by-default emergency fallback. Do not use temp-email account farming,
+Nitter or `snscrape`; those paths are unreliable or violate the platform. Treat
+the X account as disposable infrastructure and keep the rest of the pipeline
+independent of it.
+
+### X setup
 
 1. Install and log in a **real, established** X account with `twscrape`:
 
@@ -98,21 +142,20 @@ X is optional for the first run but is the intended primary signal source.
    twscrape accounts
    ```
 
-   Keep the account DB path aligned with
-   `providers.twscrape_db` in `config/settings.json`
-   (default `data/twscrape_accounts.db`).
+   Keep the account DB path aligned with `providers.twscrape_db` in
+   `config/settings.json` (default `data/twscrape_accounts.db`). The
+   `accounts.txt` file is gitignored.
 
-2. Create a **private X List** containing the 50 accounts in
-   `config/x_accounts.json` (20 high priority + 30 normal priority).
-   The list URL looks like `https://x.com/i/lists/1234567890`; the numeric part
-   is the list ID.
+2. Validate the handles in `config/x_accounts.json` in the X UI, then create a
+   **private X List** with them. The list URL looks like
+   `https://x.com/i/lists/1234567890`; the numeric part is the list ID.
 
 3. Edit `config/sources.json`:
 
    - `x-list`: set `"enabled": true` and replace
      `"REPLACE_WITH_PRIVATE_LIST_ID"` with the numeric list ID.
    - `x-search`: set `"enabled": true` if you want keyword monitoring.
-   - `x-trends`: set `"enabled": true` if you want X trends 4–6×/day
+   - `x-trends`: set `"enabled": true` for X trends 4–6×/day
      (`min_interval_minutes` is already 240).
 
 4. Verify:
@@ -121,22 +164,17 @@ X is optional for the first run but is the intended primary signal source.
    python -m trendai test-source x-list --limit 5
    ```
 
-Why a list: it keeps the account set stable, makes the timeline cheaper to
-poll, and avoids the noise of the global timeline. `twscrape` is account-based
-and can break or get an account locked. Do not use temp-email account farming,
-Nitter or `snscrape`. Treat the X account as disposable infrastructure and keep
-the rest of the pipeline independent of it.
-
 ### TwexAPI fallback
 
 `x-fallback-twexapi` is a disabled-by-default emergency adapter for the paid
 TwexAPI service. Put the key in `.env` as `TWEXAPI_API_KEY`, then enable the
-source manually. The free credits expire; do not treat this as permanent
-50-account monitoring.
+source manually. It supports list timelines, account timelines, paginated
+search and country trends. The free credits expire; do not treat this as
+permanent 50-account monitoring.
 
 ## Reddit setup
 
-Default: `reddit-signal` uses the free **Arctic Shift** archive API. It needs no
+Default: `reddit-tamil` uses the free **Arctic Shift** archive API. It needs no
 credentials, is best-effort, and can transiently return HTTP 422 under load; the
 connector retries those.
 
@@ -146,7 +184,7 @@ Official API (preferred once approved):
 2. `pip install praw`
 3. Set `REDDIT_CLIENT_ID`, `REDDIT_CLIENT_SECRET` and `REDDIT_USER_AGENT` in
    `.env` (see `.env.example`).
-4. Disable `reddit-signal`, enable `reddit-praw`, and run
+4. Disable `reddit-tamil`, enable `reddit-praw`, and run
    `python -m trendai test-source reddit-praw`.
 
 Do not scrape `reddit.com/.../.json` or RSS. Those paths are blocked or being
@@ -191,10 +229,11 @@ visible instead of hiding them.
 - `daily_min_updates`: 30
 - `daily_max_updates`: 80
 - Digest window: last 30 hours by default (`--hours`)
+- Tamil focus: the digest keeps at least 50% Tamil-focused clusters when enough
+  exist, and caps them at 75% so national India coverage still appears.
+- Items older than `max_item_age_hours` (72) are dropped during collection.
 - If fewer than 30 clusters exist, the digest returns everything available;
   it never invents coverage.
-- On a cold start the first digest is mostly "latest"; trend scores rise as
-  clusters persist across collection runs and pick up corroborating sources.
 
 Each source has `min_interval_minutes`, so a 30-minute collector can run cheap
 sources every cycle while checking X trends only every 4 hours. Provider budgets
@@ -241,10 +280,19 @@ you use a virtual environment.
   `params`.
 - `config/settings.json` holds the niche keywords, scoring weights, digest
   limits and provider budgets.
-- `.env` holds credentials only and must never be committed.
+- `.env` holds credentials only and must never be committed. `.gitignore`
+  excludes `.env`, `.env.*`, `*.db`, `accounts.txt` and `*accounts*.txt`.
 - `data/manual_items.json` is a manual fallback queue (`manual-queue` source).
   Add `[{"title": "...", "url": "...", "published_at": "..."}]` entries when a
   live source is down.
+
+## Repository
+
+Remote: `https://github.com/kgowthamdev/TrendAI`. Commit and push only source
+code and config; the SQLite database, digests, logs and credentials stay local.
+If `git push` asks for credentials, use a personal access token for the
+`kgowthamdev` account (or Git Credential Manager), never a token pasted into a
+tracked file.
 
 ## Known limitations
 
@@ -254,6 +302,8 @@ you use a virtual environment.
 - `twscrape` depends on real X accounts and can break without warning.
 - GDELT is disabled by default because its public endpoint rate-limits
   aggressively; enable it when your IP/usage allows.
+- India Today is disabled because its RSS endpoint fails TLS certificate
+  validation from this machine.
 - Wikipedia Current Events, prediction markets and the YouTube Data API are
   natural additions but are not part of this build.
 - No drafting, approval or posting yet. The digest JSON is the hand-off point.

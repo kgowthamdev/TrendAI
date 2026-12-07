@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 from typing import Any, Iterable
 
 from .models import Cluster, Item, SourceConfig
-from .text import clamp, iso, token_set
+from .text import clamp, iso, token_set, usable_summary
 
 
 def source_overall(source: SourceConfig, weights: dict[str, float] | None = None) -> float:
@@ -200,7 +200,7 @@ def score_cluster(
 
 
 def _best_summary(items: list[Item]) -> str:
-    candidates = [item for item in items if item.summary]
+    candidates = [item for item in items if usable_summary(item.summary)]
     if not candidates:
         return ""
     # Prefer trustworthy sources, then the most complete summary within that

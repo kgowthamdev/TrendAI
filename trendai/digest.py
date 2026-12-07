@@ -12,7 +12,16 @@ from .models import Cluster
 from .text import iso, utcnow
 
 
-def _cluster_payload(cluster: Cluster) -> dict[str, Any]:
+def _is_focus_cluster(cluster: Cluster, keywords: Iterable[str]) -> bool:
+    haystack = f"{cluster.label} {cluster.summary[:400]}".lower()
+    for keyword in keywords:
+        needle = str(keyword).strip().lower()
+        if needle and needle in haystack:
+            return True
+    return False
+
+
+def _cluster_payload(cluster: Cluster, *, focus: bool = False) -> dict[str, Any]:
     sources: dict[str, dict[str, Any]] = {}
     for item in cluster.items:
         entry = sources.setdefault(
@@ -60,6 +69,7 @@ def _cluster_payload(cluster: Cluster) -> dict[str, Any]:
         "freshness": cluster.latest_score,
         "trend": cluster.trend_score,
         "relevance": cluster.relevance_score,
+        "focus": focus,
         "sources": sorted_sources,
         "url": primary.url if primary else "",
         "published_at": iso(primary.published_at) if primary else "",
@@ -75,6 +85,9 @@ def select_clusters(
     min_items: int = 30,
     max_items: int = 80,
     dedupe: bool = True,
+    focus_keywords: Iterable[str] | None = None,
+    focus_min_share: float = 0.50,
+    focus_max_share: float = 0.75,
 ) -> list[Cluster]:
     candidates = [cluster for cluster in clusters if cluster.items]
     candidates.sort(key=lambda cluster: cluster.priority_score, reverse=True)
@@ -134,6 +147,55 @@ def select_clusters(
                 selected_ids.add(cluster.id)
         selected.sort(key=lambda cluster: cluster.priority_score, reverse=True)
 
+    # Keep the digest focused on Tamil Nadu while leaving room for national
+    # India coverage. Without this, high-volume national feeds drown out the
+    # smaller Tamil source set even when the niche is Tamil-first.
+    if focus_keywords:
+        focus_ids = {
+            cluster.id
+            for cluster in candidates
+            if _is_focus_cluster(cluster, focus_keywords)
+        }
+        size = len(selected)
+        min_focus = int(round(size * max(0.0, min(1.0, focus_min_share))))
+        max_focus = int(round(size * max(0.0, min(1.0, focus_max_share))))
+        max_focus = max(max_focus, min_focus)
+
+        def focus_count() -> int:
+            return sum(1 for cluster in selected if cluster.id in focus_ids)
+
+        if focus_count() < min_focus:
+            for candidate in candidates:
+                if focus_count() >= min_focus:
+                    break
+                if candidate.id in selected_ids or candidate.id not in focus_ids:
+                    continue
+                removable = [cluster for cluster in selected if cluster.id not in focus_ids]
+                if not removable:
+                    break
+                victim = min(removable, key=lambda cluster: cluster.priority_score)
+                selected.remove(victim)
+                selected_ids.discard(victim.id)
+                selected.append(candidate)
+                selected_ids.add(candidate.id)
+
+        if focus_count() > max_focus:
+            for candidate in candidates:
+                if focus_count() <= max_focus:
+                    break
+                if candidate.id in selected_ids or candidate.id in focus_ids:
+                    continue
+                removable = [cluster for cluster in selected if cluster.id in focus_ids]
+                if not removable:
+                    break
+                victim = min(removable, key=lambda cluster: cluster.priority_score)
+                selected.remove(victim)
+                selected_ids.discard(victim.id)
+                selected.append(candidate)
+                selected_ids.add(candidate.id)
+
+        selected.sort(key=lambda cluster: cluster.priority_score, reverse=True)
+
     return selected[:max_items]
 
 
@@ -148,7 +210,14 @@ def build_digest_payload(
 ) -> dict[str, Any]:
     if selected is None:
         selected = select_clusters(clusters, min_items=min_items, max_items=max_items)
-    updates = [_cluster_payload(cluster) for cluster in selected]
+    focus_keywords = settings.niche_primary_keywords
+    updates = [
+        _cluster_payload(
+            cluster,
+            focus=_is_focus_cluster(cluster, focus_keywords) if focus_keywords else False,
+        )
+        for cluster in selected
+    ]
     for rank, update in enumerate(updates, start=1):
         update["rank"] = rank
 
@@ -231,7 +300,14 @@ def write_digest(
     if min_value > max_value:
         raise ValueError("min_items cannot be greater than max_items")
 
-    selected = select_clusters(clusters, min_items=min_value, max_items=max_value)
+    selected = select_clusters(
+        clusters,
+        min_items=min_value,
+        max_items=max_value,
+        focus_keywords=settings.niche_primary_keywords,
+        focus_min_share=settings.niche_focus_min_share,
+        focus_max_share=settings.niche_focus_max_share,
+    )
     if db is not None:
         db.save_digest(date_value, selected)
 

@@ -12,6 +12,7 @@ from .text import (
     parse_datetime,
     stable_id,
     token_set,
+    usable_summary,
 )
 
 DEFAULT_SIMILARITY = 0.32
@@ -133,19 +134,18 @@ def assign_clusters(
         for item in ordered_items
     }
 
-    cluster_vectors: dict[str, dict[str, float]] = {}
-    cluster_tokens: dict[str, set[str]] = {}
+    # Keep each member's own vector. Matching against individual members
+    # avoids the "chaining" problem where a cluster accumulates tokens from
+    # unrelated stories and then attracts everything that shares one of them.
+    cluster_members: dict[str, list[tuple[set[str], dict[str, float]]]] = {}
     cluster_labels: dict[str, str] = {}
     for cluster_id, cluster in clusters.items():
-        tokens: set[str] = set()
-        vector: dict[str, float] = {}
+        members: list[tuple[set[str], dict[str, float]]] = []
         for item in cluster.items:
-            tokens |= token_by_item.get(item.id, set())
-            for token, weight in vector_by_item.get(item.id, {}).items():
-                if weight > vector.get(token, 0.0):
-                    vector[token] = weight
-        cluster_tokens[cluster_id] = tokens
-        cluster_vectors[cluster_id] = vector
+            itokens = token_by_item.get(item.id, set())
+            if itokens:
+                members.append((itokens, vector_by_item.get(item.id, {})))
+        cluster_members[cluster_id] = members
         cluster_labels[cluster_id] = normalize_title(cluster.label)
 
     new_cluster_ids: set[str] = set()
@@ -161,30 +161,25 @@ def assign_clusters(
         best_id = ""
         best_score = 0.0
 
-        for cluster_id, cluster in clusters.items():
-            ctokens = cluster_tokens.get(cluster_id, set())
-            if not ctokens or not itokens:
-                continue
+        for cluster_id in clusters:
+            if not itokens:
+                break
             if cluster_labels.get(cluster_id) == normalized:
                 best_id = cluster_id
                 best_score = 1.0
                 break
-            overlap = overlap_count(itokens, ctokens)
-            if overlap < min_overlap:
-                continue
-            score = _cosine(ivec, cluster_vectors.get(cluster_id, {}))
-            if score >= similarity_threshold and score > best_score:
-                best_id = cluster_id
-                best_score = score
+            for member_tokens, member_vector in cluster_members.get(cluster_id, []):
+                if overlap_count(itokens, member_tokens) < min_overlap:
+                    continue
+                score = _cosine(ivec, member_vector)
+                if score >= similarity_threshold and score > best_score:
+                    best_id = cluster_id
+                    best_score = score
 
         if best_id:
             clusters[best_id].items.append(item)
             item.cluster_id = best_id
-            cluster_tokens[best_id] |= itokens
-            vector = cluster_vectors[best_id]
-            for token, weight in ivec.items():
-                if weight > vector.get(token, 0.0):
-                    vector[token] = weight
+            cluster_members[best_id].append((itokens, ivec))
             assigned.add(item.id)
             continue
 
@@ -199,8 +194,7 @@ def assign_clusters(
             items=[item],
         )
         clusters[cluster_id] = cluster
-        cluster_tokens[cluster_id] = set(itokens)
-        cluster_vectors[cluster_id] = dict(ivec)
+        cluster_members[cluster_id] = [(itokens, ivec)]
         cluster_labels[cluster_id] = normalized
         new_cluster_ids.add(cluster_id)
         item.cluster_id = cluster_id
@@ -231,12 +225,18 @@ def assign_clusters(
 
 
 def _best_label(items: list[Item]) -> str:
-    ordered = sorted(items, key=lambda item: (item.source_tier, item.published_at))
+    # Use the most trustworthy and most recent headline. Picking the oldest
+    # item lets a stale video or live blog label an otherwise fresh story.
+    ordered = sorted(
+        items,
+        key=lambda item: (item.source_score, item.published_at),
+        reverse=True,
+    )
     return ordered[0].title if ordered else ""
 
 
 def _best_summary(items: list[Item]) -> str:
-    candidates = [item for item in items if item.summary]
+    candidates = [item for item in items if usable_summary(item.summary)]
     if not candidates:
         return ""
     # Prefer trustworthy sources, then the most complete summary within that

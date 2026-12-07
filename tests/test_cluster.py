@@ -56,6 +56,46 @@ def test_similar_headlines_with_different_summaries_cluster_together() -> None:
     assert sizes == [1, 2]
 
 
+def test_cluster_label_prefers_trusted_fresh_headline() -> None:
+    old = make_item(
+        item_id="old",
+        source_id="old",
+        title="Senate passes budget bill after late night vote",
+        source_score=70,
+        published_at=hours_ago(30),
+    )
+    fresh = make_item(
+        item_id="fresh",
+        source_id="fresh",
+        title="Senate passes budget bill after late-night vote",
+        source_score=92,
+        published_at=hours_ago(1),
+    )
+    clusters = assign_clusters([old, fresh], [], NOW)
+    assert len(clusters) == 1
+    assert clusters[0].label == fresh.title
+
+
+def test_stale_video_does_not_join_unrelated_story() -> None:
+    video = make_item(
+        item_id="video",
+        source_id="youtube",
+        title="LIVE | விஜய் கல்வி விருது வழங்கும் விழா 2026",
+        published_at=hours_ago(200),
+        source_score=70,
+    )
+    article = make_item(
+        item_id="article",
+        source_id="hindu",
+        title="Andhra Pradesh Assembly to ratify delimitation bills",
+        summary="The Assembly backed one-third reservation for women in state services.",
+        published_at=hours_ago(1),
+        source_score=92,
+    )
+    clusters = assign_clusters([video, article], [], NOW)
+    assert len(clusters) == 2
+
+
 def test_existing_item_keeps_its_cluster() -> None:
     a = make_item(item_id="a", source_id="a", published_at=hours_ago(2))
     first = assign_clusters([a], [], NOW)

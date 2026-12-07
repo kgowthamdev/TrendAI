@@ -145,6 +145,7 @@ def collect(
 
     fetched: list[Item] = []
     source_stats: list[dict[str, Any]] = []
+    stale_dropped = 0
 
     if attempt:
         with ThreadPoolExecutor(max_workers=max(1, settings.max_workers)) as pool:
@@ -153,6 +154,10 @@ def collect(
                 source, items, error, latency = future.result()
                 normalized = [_normalize_item(item, source, settings, now) for item in items]
                 normalized = [item for item in normalized if item.title and item.url]
+                cutoff = now - timedelta(hours=settings.max_item_age_hours)
+                fresh = [item for item in normalized if item.published_at >= cutoff]
+                stale_dropped += len(normalized) - len(fresh)
+                normalized = fresh
                 fetched.extend(normalized)
                 db.record_health(
                     source.id,
@@ -219,6 +224,7 @@ def collect(
         "sources_failed": sum(1 for row in source_stats if row["error"]),
         "sources_skipped": skipped,
         "raw_items": len(fetched),
+        "stale_items_dropped": stale_dropped,
         "fetched_items": len(new_items),
         "new_items": len(new_ids),
         "known_items_seen": len(new_items) - len(new_ids),

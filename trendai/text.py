@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import html
 import re
+import unicodedata
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 from html.parser import HTMLParser
@@ -166,6 +167,40 @@ STOPWORDS = {
     "yours",
     "yourself",
     "yourselves",
+    # Headline filler. These are common in live blogs and video titles and
+    # otherwise cause unrelated stories to look similar.
+    "breaking",
+    "full",
+    "live",
+    "news",
+    "photo",
+    "photos",
+    "read",
+    "stories",
+    "story",
+    "update",
+    "updates",
+    "video",
+    "videos",
+    "watch",
+    # Tamil function words and headline filler.
+    "அந்த",
+    "இந்த",
+    "ஒரு",
+    "என்று",
+    "என",
+    "ஆகும்",
+    "உள்ள",
+    "இல்லை",
+    "மற்றும்",
+    "கூறினார்",
+    "தெரிவித்தார்",
+    "செய்திகள்",
+    "நேரலை",
+    "இன்று",
+    "நாளை",
+    "காணொலி",
+    "புகைப்படம்",
 }
 
 
@@ -251,6 +286,24 @@ def canonical_url(value: Any) -> str:
     return urlunsplit((scheme, netloc, path, query, ""))
 
 
+def _strip_symbols(text: str) -> str:
+    """Replace punctuation and symbols while keeping Unicode letters.
+
+    The default ``\\w`` class does not cover Tamil vowel signs and viramas
+    reliably, so this walks the string by Unicode category instead. Apostrophes
+    and hyphens are kept because they occur inside English words.
+    """
+    parts: list[str] = []
+    for char in text:
+        if char in {"'", "-"}:
+            parts.append(char)
+        elif unicodedata.category(char)[0] in {"P", "S"}:
+            parts.append(" ")
+        else:
+            parts.append(char)
+    return "".join(parts)
+
+
 def normalize_title(value: Any) -> str:
     text = strip_html(value).lower()
     text = (
@@ -260,16 +313,41 @@ def normalize_title(value: Any) -> str:
         .replace("”", '"')
         .replace("–", "-")
         .replace("—", "-")
+        .replace("…", " ")
     )
     text = re.sub(r"https?://\S+", " ", text)
-    text = re.sub(r"[^a-z0-9'\s-]", " ", text)
-    return clean_text(text)
+    return clean_text(_strip_symbols(text))
 
 
 def token_set(value: Any) -> set[str]:
     text = normalize_title(value)
-    tokens = re.findall(r"[a-z0-9][a-z0-9'-]{1,}", text)
-    return {token for token in tokens if token not in STOPWORDS and len(token) > 2}
+    tokens: set[str] = set()
+    for raw in text.split():
+        token = raw.strip("'-")
+        if len(token) <= 2:
+            continue
+        if token in STOPWORDS or token.isdigit():
+            continue
+        if not any(char.isalnum() for char in token):
+            continue
+        tokens.add(token)
+    return tokens
+
+
+def usable_summary(value: Any, min_length: int = 20) -> bool:
+    """Reject image filenames, bare URLs and other non-explanatory blurbs."""
+    text = clean_text(value)
+    if len(text) < min_length:
+        return False
+    if re.fullmatch(
+        r"[\w\-./ ]+\.(?:jpe?g|png|gif|webp|svg|avif)",
+        text,
+        flags=re.IGNORECASE,
+    ):
+        return False
+    if text.lower().startswith(("http://", "https://")):
+        return False
+    return sum(1 for char in text if char.isalnum()) >= 12
 
 
 def jaccard(left: Iterable[str], right: Iterable[str]) -> float:

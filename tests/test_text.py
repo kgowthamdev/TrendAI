@@ -11,6 +11,7 @@ from trendai.text import (
     strip_html,
     token_set,
     truncate,
+    usable_summary,
 )
 
 
@@ -41,6 +42,25 @@ def test_token_set_removes_stopwords_and_punctuation() -> None:
     assert "bill" in tokens
     assert "the" not in tokens
     assert "and" not in tokens
+
+
+def test_token_set_supports_tamil_and_drops_numeric_filler() -> None:
+    tokens = token_set("தமிழ்நாடு சட்டமன்றத் தேர்தல் 2026")
+    assert "தமிழ்நாடு" in tokens
+    assert "தேர்தல்" in tokens
+    assert "2026" not in tokens
+
+
+def test_token_set_drops_live_blog_filler() -> None:
+    tokens = token_set("LIVE UPDATES 2026: Senate passes bill")
+    assert tokens == {"senate", "passes", "bill"}
+
+
+def test_usable_summary_rejects_images_and_bare_urls() -> None:
+    assert not usable_summary("Chandrababu-Naidu-2_20250515064901.jpg")
+    assert not usable_summary("https://example.com/story")
+    assert not usable_summary("irctc")
+    assert usable_summary("The Assembly backed one-third reservation for women.")
 
 
 def test_jaccard_bounds() -> None:

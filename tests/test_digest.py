@@ -82,6 +82,36 @@ def test_select_clusters_reserves_space_for_trending() -> None:
     assert sum(1 for cluster in selected if cluster.is_trending) >= 24
 
 
+def test_select_clusters_reserves_tamil_focus() -> None:
+    national = [
+        make_cluster(
+            cluster_id=f"national_{i}",
+            label=f"National story {i} about parliament",
+            priority_score=95 - i * 0.1,
+        )
+        for i in range(60)
+    ]
+    tamil = [
+        make_cluster(
+            cluster_id=f"tamil_{i}",
+            label=f"Tamil Nadu DMK story {i}",
+            priority_score=70 - i * 0.1,
+        )
+        for i in range(40)
+    ]
+    selected = select_clusters(
+        national + tamil,
+        min_items=30,
+        max_items=80,
+        dedupe=False,
+        focus_keywords=["tamil nadu", "dmk"],
+        focus_min_share=0.50,
+        focus_max_share=0.75,
+    )
+    assert len(selected) == 80
+    assert sum(1 for cluster in selected if "tamil" in cluster.label.lower()) >= 40
+
+
 def test_render_markdown_contains_scores_and_sources() -> None:
     cluster = make_cluster(
         cluster_id="cl_render",
